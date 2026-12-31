@@ -31,4 +31,17 @@ python -m pip install Pillow
 python scripts/check_gif.py assets/cat-knead.gif
 ```
 
+## 自动检查
+
+仓库自带三类检查，改动脚本或示例素材后一起跑：
+
+```sh
+python scripts/check_gif.py assets/cat-knead.gif
+python scripts/check_visual.py     # 9 张代表帧基线，差异超过 0.5% 像素即失败
+python -m pytest -q                # 检查脚本、帧坐标数据与视觉基线
+```
+
+- `scripts/check_visual.py` 对三枚 240×240 示例动图的第 1、中间、最后帧做像素对比，图库在 `tests/baselines/`；替换示例动图后运行 `python scripts/check_visual.py --update` 重新生成基线再提交。
+- `.github/workflows/ci.yml` 在每次推送和 PR 时安装 Pillow + pytest，依次运行 GIF 检查、视觉回归与测试套件。
+
 原创制作说明和脚本采用 GPLv3。角色原图和示例动图各有自己的授权说明。[开源协议](LICENSE) · [素材说明](assets/NOTICE.md)

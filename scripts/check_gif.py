@@ -9,20 +9,22 @@ from PIL import Image, ImageDraw
 
 OTHER_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".apng",
                         ".avif", ".bmp", ".tif", ".tiff"}
+CANVAS = (240, 240)
+MAX_BYTES = 500 * 1024
 
 
 def inspect_gif(path, minimum_hold, make_preview, animation_hash=None):
     errors = []
     samples = []
     size_bytes = path.stat().st_size
-    if size_bytes > 500 * 1024:
+    if size_bytes > MAX_BYTES:
         errors.append("文件超过 500 KB")
 
     with Image.open(path) as image:
         if image.format != "GIF":
             return "格式为 " + str(image.format), ["文件内容不是 GIF"], samples
         width, height = image.size
-        if (width, height) != (240, 240):
+        if (width, height) != CANVAS:
             return f"{width}×{height}", [*errors, "画布应为 240×240"], samples
 
         edges = ((0, 0, width, 1), (0, height - 1, width, height),
