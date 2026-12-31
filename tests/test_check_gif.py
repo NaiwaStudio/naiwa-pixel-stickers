@@ -25,7 +25,7 @@ check_visual = load_script("check_visual")
 
 def make_gif(path, frames, size=(240, 240), duration=100):
     images = [Image.new("RGBA", size, (0, 0, 0, 0)) for _ in frames]
-    for image, frame in zip(images, frames):
+    for image, frame in zip(images, frames, strict=True):
         for x, y in frame:
             image.putpixel((x % size[0], y % size[1]), (255, 120, 40, 255))
     images[0].save(path, save_all=True, append_images=images[1:], duration=duration, loop=0, disposal=2)
@@ -116,7 +116,7 @@ def test_visual_baselines_exist_for_every_sample():
     samples = list(check_visual.expected_samples())
     assert len(samples) == 9
     for name, index, baseline in samples:
-        assert baseline.exists(), baseline
+        assert baseline.exists(), f"{name} frame {index}: {baseline}"
         with Image.open(baseline) as image:
             assert image.size == (240, 240)
             assert image.convert("RGBA").getchannel("A").getbbox() is not None
