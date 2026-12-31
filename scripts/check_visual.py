@@ -18,6 +18,7 @@ BASELINES = ROOT / "tests" / "baselines"
 CHANNEL_TOLERANCE = 16
 MAX_DIFF_RATIO = 0.005
 TARGETS = ("cat-knead.gif", "cat-yarn.gif", "mouse-share.gif")
+_CHANGED_LUT = [0] * (CHANNEL_TOLERANCE + 1) + [255] * (255 - CHANNEL_TOLERANCE)
 
 
 def sample_indices(count):
@@ -41,7 +42,9 @@ def diff_ratio(expected, actual):
     channels = ImageChops.difference(expected.convert("RGBA"), actual.convert("RGBA"))
     r, g, b, a = channels.split()
     biggest = ImageChops.lighter(ImageChops.lighter(r, g), ImageChops.lighter(b, a))
-    changed = sum(1 for value in biggest.getdata() if value > CHANNEL_TOLERANCE)
+    # Pillow 的 LUT + histogram 在 C 层统计，避免逐像素 Python 循环，也避开
+    # Pillow 14 将移除的 Image.getdata()。
+    changed = biggest.point(_CHANGED_LUT).histogram()[255]
     return changed / (expected.width * expected.height)
 
 

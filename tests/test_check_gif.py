@@ -135,3 +135,16 @@ def test_visual_diff_detects_changed_frame():
             changed.putpixel((x, y), (0, 255, 0, 255))
     assert check_visual.diff_ratio(actual, actual) == 0
     assert check_visual.diff_ratio(actual, changed) > check_visual.MAX_DIFF_RATIO
+
+
+def test_visual_diff_tolerates_small_channel_drift_and_counts_big_changes():
+    base = Image.new("RGBA", (10, 10), (100, 100, 100, 255))
+    assert check_visual.diff_ratio(base, base) == 0
+    within = base.copy()
+    within.putpixel((0, 0), (100 + check_visual.CHANNEL_TOLERANCE, 100, 100, 255))
+    assert check_visual.diff_ratio(base, within) == 0
+    changed = base.copy()
+    changed.putpixel((0, 0), (100 + check_visual.CHANNEL_TOLERANCE + 1, 100, 100, 255))
+    assert check_visual.diff_ratio(base, changed) == pytest.approx(0.01)
+    other_size = Image.new("RGBA", (9, 10), (100, 100, 100, 255))
+    assert check_visual.diff_ratio(base, other_size) == 1.0
