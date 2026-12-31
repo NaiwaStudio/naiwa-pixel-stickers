@@ -27,7 +27,7 @@ Star 是公开的收藏，不用打赏，也不用注册新账号。
 在仓库目录运行下面两行，就能用自带的奶猫样例试一次。检查脚本会核对 240 × 240 的画布、透明背景、循环和文件大小。把最后的路径换成自己的 GIF 即可。
 
 ```sh
-python -m pip install Pillow
+python -m pip install -r requirements-dev.txt
 python scripts/check_gif.py assets/cat-knead.gif
 ```
 
